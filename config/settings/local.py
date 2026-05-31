@@ -15,7 +15,6 @@ DATABASES = {
         'USER':os.getenv('DB_USER'),
         'PASSWORD':os.getenv('DB_PASSWORD'),
         'HOST':os.getenv('DB_HOST'),
-        'PORT':'',
         'OPTIONS':{
           'driver':os.getenv('DB_DRIVER'),
         }

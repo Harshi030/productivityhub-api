@@ -147,8 +147,8 @@ class WorkItemAttachment(models.Model):
     on_delete=models.DO_NOTHING,
     related_name="attachments"
   )
-  file_name = models.CharField(255)
-  file_url = models.CharField(500)
+  file_name = models.CharField(max_length=255)
+  file_url = models.CharField(max_length=500)
   uploaded_by = models.ForeignKey(
     User,
     db_column="user_id",

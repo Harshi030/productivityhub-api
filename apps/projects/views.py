@@ -6,22 +6,46 @@ from .serializers import AddOrUpdateProjectSerializer,ProjectListSerializer,Proj
 from .services import ProjectService
 from .selectors import ProjectSelectors
 from common.permissions import IsTenantAdmin,HasTenantContext
+from django.core.cache import cache
 # Create your views here.
 
 class ProjectListCreateView(APIView):
   permission_classes = [HasTenantContext]
 
   def get(self,request):
+  
+    # if request.role == "Admin":
+    #   cache_key = f"projects:tenant:{request.tenant_id}:admin"
+    # else:
+    #   cache_key = f"projects:tenant:{request.tenant_id}:user:{request.user_id}"
+      
+    # cached_projects = cache.get(cache_key)
+    
+    # if cached_projects is not None:
+    #   print("Cache hit")
+      
+    #   return Response({
+    #     "message":"Projects retrieved successfully",
+    #     "data":cached_projects,
+    #     "success":True
+    #   },status = status.HTTP_200_OK)
+    
+    # print("Cache miss")
+    
     if request.role == "Admin":
       projects = ProjectSelectors.get_projects_by_tenant(tenant_id = request.tenant_id)
     else:
       projects = ProjectSelectors.get_projects_by_user(tenant_id = request.tenant_id, user_id = request.user_id)
       
     serializer = ProjectListSerializer(projects, many = True)
+    response_data = serializer.data
+    
+    # cache.set(cache_key, response_data, timeout = 300) # Cache for 5 minutes
+    
     return Response({
-      "message": projects.count() > 0 and "Projects retrieved successfully" or "No projects found",
+      "message": projects.exists() and "Projects retrieved successfully" or "No projects found",
       "data": serializer.data,
-      "success": projects.count() > 0 and True or False
+      "success": projects.exists() and True or False
     }, status = status.HTTP_200_OK)
   
   def post(self,request):
@@ -42,6 +66,10 @@ class ProjectListCreateView(APIView):
     
     if not project:
       return Response({"success":False,"message": "Failed to create project"}, status = status.HTTP_200_OK)
+    
+    # cache_key_admin = f"projects:tenant:{request.tenant_id}:admin"
+    
+    # cache.delete(cache_key_admin)
 
     return Response({
       "message":"Project created successfully",
